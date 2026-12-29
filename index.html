@@ -7,6 +7,16 @@
   <meta name="description" content="Paula B. — portfolio de design graphique et de recherche UX.">
   <title>Paula B. — Recherche, design &amp; image</title>
   <link rel="stylesheet" href="styles.css">
+  <script>
+    function googleTranslateElementInit() {
+      new google.translate.TranslateElement({
+        pageLanguage: "fr",
+        includedLanguages: "fr,en,es",
+        layout: google.translate.TranslateElement.InlineLayout.SIMPLE,
+        autoDisplay: false
+      }, "google_translate_element");
+    }
+  </script>
 </head>
 <body>
   <a class="skip-link" href="#contenu">Aller au contenu</a>
@@ -25,9 +35,25 @@
         <li><a href="comment-j-ai-concu-ce-portfolio.html">Comment j’ai conçu ce portfolio</a></li>
         <li><a href="#apropos">À propos</a></li>
         <li><a href="#contact">Contact</a></li>
+        <li class="language-switcher">
+          <label class="language-label" for="language-select">
+            <svg aria-hidden="true" viewBox="0 0 16 16" fill="none">
+              <circle cx="8" cy="8" r="6.25" stroke="currentColor" stroke-width="1"/>
+              <path d="M1.75 8h12.5M8 1.75c2 2.1 2.1 10.5 0 12.5M8 1.75c-2 2.1-2.1 10.5 0 12.5" stroke="currentColor" stroke-width=".8"/>
+            </svg>
+            <span class="visually-hidden">Choisir la langue</span>
+          </label>
+          <select id="language-select" class="language-select" aria-label="Choisir la langue">
+            <option value="fr">FR</option>
+            <option value="en">EN</option>
+            <option value="es">ES</option>
+          </select>
+        </li>
       </ul>
     </nav>
   </header>
+
+  <div id="google_translate_element" aria-hidden="true"></div>
 
   <main id="contenu">
     <section class="hero" id="accueil" aria-labelledby="hero-title">
@@ -205,6 +231,7 @@
     <a href="#accueil">Retour en haut ↑</a>
     <span>© <span id="year"></span> Paula B.</span>
   </footer>
+  <script src="//translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
   <script>
     const menuButton = document.querySelector(".menu-toggle");
     const navigation = document.querySelector(".nav-list");
@@ -617,6 +644,40 @@
         navigation.classList.remove("is-open");
       }
     });
+
+    const languageSelect = document.querySelector("#language-select");
+    const supportedLanguages = ["fr", "en", "es"];
+    const browserLanguage = (navigator.language || "fr").toLowerCase();
+    const browserLanguageCode = browserLanguage.split("-")[0];
+    const savedLanguage = localStorage.getItem("paula-portfolio-language");
+    const activeLanguage = supportedLanguages.includes(savedLanguage)
+      ? savedLanguage
+      : supportedLanguages.includes(browserLanguageCode) && browserLanguageCode !== "fr"
+        ? browserLanguageCode
+        : "fr";
+
+    languageSelect.value = activeLanguage;
+    document.documentElement.lang = activeLanguage;
+
+    function setTranslatedPage(language) {
+      localStorage.setItem("paula-portfolio-language", language);
+      document.cookie = `googtrans=/fr/${language}; path=/; max-age=31536000`;
+      document.documentElement.lang = language;
+
+      const googleSelect = document.querySelector(".goog-te-combo");
+      if (googleSelect) {
+        googleSelect.value = language;
+        googleSelect.dispatchEvent(new Event("change"));
+      } else {
+        window.location.reload();
+      }
+    }
+
+    languageSelect.addEventListener("change", () => setTranslatedPage(languageSelect.value));
+
+    if (savedLanguage !== activeLanguage && activeLanguage !== "fr") {
+      setTranslatedPage(activeLanguage);
+    }
 
     function updateProjectDialogImage(project, index) {
       currentProject = project;
