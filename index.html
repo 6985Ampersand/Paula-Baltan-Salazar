@@ -35,20 +35,6 @@
         <li><a href="comment-j-ai-concu-ce-portfolio.html">Comment j’ai conçu ce portfolio</a></li>
         <li><a href="#apropos">À propos</a></li>
         <li><a href="#contact">Contact</a></li>
-        <li class="language-switcher">
-          <label class="language-label" for="language-select">
-            <svg aria-hidden="true" viewBox="0 0 16 16" fill="none">
-              <circle cx="8" cy="8" r="6.25" stroke="currentColor" stroke-width="1"/>
-              <path d="M1.75 8h12.5M8 1.75c2 2.1 2.1 10.5 0 12.5M8 1.75c-2 2.1-2.1 10.5 0 12.5" stroke="currentColor" stroke-width=".8"/>
-            </svg>
-            <span class="visually-hidden">Choisir la langue</span>
-          </label>
-          <select id="language-select" class="language-select" aria-label="Choisir la langue">
-            <option value="fr">FR</option>
-            <option value="en">EN</option>
-            <option value="es">ES</option>
-          </select>
-        </li>
       </ul>
     </nav>
   </header>
@@ -165,7 +151,7 @@
         <div class="about-copy reveal">
           <p class="section-kicker">Un peu de moi</p>
           <h2 id="about-title">Le design <br><em>comme démarche de recherche, de réflexion et de création</em></h2>
-          <p>Formée au design graphique et diplômée d’un master en valorisation des nouveaux patrimoines et d'un master en création et édition numériques, je développe une pratique à la croisée du design graphique, de l’UX/UI et de la recherche en design.</p>
+          <p>Formée au design graphique et diplômée d’un master en valorisation des nouveaux patrimoines et d'un master aujourd'hui en création et expérience numériques, je développe une pratique à la croisée du design graphique, de l’UX/UI et de la recherche en design.</p>
           <p>Avec trois ans d’expérience en UX/UI et sept ans de pratique du design thinking et de la recherche, j’articule compréhension des usages, analyse et conception pour explorer des problématiques, identifier des pistes d’amélioration et imaginer des expériences numériques pertinentes.</p>
           <p>Ma démarche associe réflexion stratégique, méthodologie de recherche et sensibilité visuelle. J’aborde le design comme un processus d’exploration et d’expérimentation, dans lequel la recherche nourrit les décisions de conception et où la création donne forme aux idées.</p>
         </div>
@@ -196,26 +182,23 @@
     </div>
     <div class="project-dialog-gallery">
       <div class="project-dialog-stage">
-        <button class="project-dialog-image-button" type="button" aria-label="Agrandir l’image du projet">
-          <img class="project-dialog-image" src="" alt="">
-        </button>
+        <img class="project-dialog-image" src="" alt="">
         <button class="project-dialog-navigation project-dialog-previous" type="button" aria-label="Afficher l’image précédente">‹</button>
         <button class="project-dialog-navigation project-dialog-next" type="button" aria-label="Afficher l’image suivante">›</button>
       </div>
       <div class="project-dialog-gallery-footer">
-        <p class="project-dialog-image-hint">Touchez ou cliquez sur l’image pour l’agrandir.</p>
         <div class="project-dialog-thumbnails" aria-label="Autres visuels du projet"></div>
         <p class="project-dialog-count" aria-live="polite"></p>
+        <nav class="project-dialog-project-navigation" aria-label="Navigation entre les projets">
+          <button class="project-dialog-project-link project-dialog-previous-project" type="button">
+            <span aria-hidden="true">←</span> Projet précédent
+          </button>
+          <button class="project-dialog-project-link project-dialog-next-project" type="button">
+            Projet suivant <span aria-hidden="true">→</span>
+          </button>
+        </nav>
       </div>
     </div>
-  </dialog>
-
-  <dialog class="project-image-dialog" aria-label="Image du projet agrandie">
-    <button class="project-image-dialog-close" type="button" aria-label="Fermer l’image agrandie">×</button>
-    <button class="project-image-dialog-navigation project-image-dialog-previous" type="button" aria-label="Afficher l’image précédente">‹</button>
-    <img class="project-image-dialog-image" src="" alt="">
-    <button class="project-image-dialog-navigation project-image-dialog-next" type="button" aria-label="Afficher l’image suivante">›</button>
-    <p class="project-image-dialog-count" aria-live="polite"></p>
   </dialog>
 
   <footer class="site-footer page-shell">
@@ -239,15 +222,13 @@
     const projectDialogTitle = document.querySelector("#project-dialog-title");
     const projectDialogCategory = document.querySelector("#project-dialog-category");
     const projectDialogImage = document.querySelector(".project-dialog-image");
-    const projectDialogImageButton = document.querySelector(".project-dialog-image-button");
     const projectDialogPrevious = document.querySelector(".project-dialog-previous");
     const projectDialogNext = document.querySelector(".project-dialog-next");
-    const projectImageDialog = document.querySelector(".project-image-dialog");
-    const projectImageDialogImage = document.querySelector(".project-image-dialog-image");
-    const projectImageDialogCount = document.querySelector(".project-image-dialog-count");
     const projectDialogThumbnails = document.querySelector(".project-dialog-thumbnails");
     const projectDialogSections = document.querySelector(".project-dialog-sections");
     const projectDialogCount = document.querySelector(".project-dialog-count");
+    const previousProjectButton = document.querySelector(".project-dialog-previous-project");
+    const nextProjectButton = document.querySelector(".project-dialog-next-project");
     const projectSectionTitles = [
       { key: "contexte", title: "1. Contexte" },
       { key: "recherche", title: "2. Recherche" },
@@ -630,6 +611,9 @@
       }
     };
 
+    const projectButtons = Array.from(document.querySelectorAll(".gallery-item"));
+    let currentProjectIndex = 0;
+
     menuButton.addEventListener("click", () => {
       const isOpen = menuButton.getAttribute("aria-expanded") === "true";
       menuButton.setAttribute("aria-expanded", String(!isOpen));
@@ -645,7 +629,6 @@
       }
     });
 
-    const languageSelect = document.querySelector("#language-select");
     const supportedLanguages = ["fr", "en", "es"];
     const browserLanguage = (navigator.language || "fr").toLowerCase();
     const browserLanguageCode = browserLanguage.split("-")[0];
@@ -656,7 +639,6 @@
         ? browserLanguageCode
         : "fr";
 
-    languageSelect.value = activeLanguage;
     document.documentElement.lang = activeLanguage;
 
     function setTranslatedPage(language) {
@@ -673,8 +655,6 @@
       }
     }
 
-    languageSelect.addEventListener("change", () => setTranslatedPage(languageSelect.value));
-
     if (savedLanguage !== activeLanguage && activeLanguage !== "fr") {
       setTranslatedPage(activeLanguage);
     }
@@ -685,13 +665,7 @@
       const asset = project.assets[index];
       projectDialogImage.src = asset.src;
       projectDialogImage.alt = `${project.title} — ${asset.label}`;
-      projectDialogImageButton.setAttribute("aria-label", `Agrandir l’image : ${project.title} — ${asset.label}`);
-      projectDialogCount.textContent = `${String(index + 1).padStart(2, "0")} / ${String(project.assets.length).padStart(2, "0")}`;
-      projectImageDialogCount.textContent = projectDialogCount.textContent;
-      if (projectImageDialog.open) {
-        projectImageDialogImage.src = asset.src;
-        projectImageDialogImage.alt = projectDialogImage.alt;
-      }
+      projectDialogCount.textContent = `${index + 1} / ${project.assets.length}`;
       projectDialogThumbnails.querySelectorAll("button").forEach((thumbnail, thumbnailIndex) => {
         thumbnail.setAttribute("aria-pressed", String(thumbnailIndex === index));
       });
@@ -703,83 +677,69 @@
       updateProjectDialogImage(currentProject, nextIndex);
     }
 
-    projectDialogImageButton.addEventListener("click", () => {
-      projectImageDialogImage.src = projectDialogImage.src;
-      projectImageDialogImage.alt = projectDialogImage.alt;
-      projectImageDialogCount.textContent = projectDialogCount.textContent;
-      projectImageDialog.showModal();
-    });
-
     projectDialogPrevious.addEventListener("click", () => moveProjectImage(-1));
     projectDialogNext.addEventListener("click", () => moveProjectImage(1));
-    document.querySelector(".project-image-dialog-previous").addEventListener("click", () => moveProjectImage(-1));
-    document.querySelector(".project-image-dialog-next").addEventListener("click", () => moveProjectImage(1));
-    document.querySelector(".project-image-dialog-close").addEventListener("click", () => projectImageDialog.close());
-    projectImageDialog.addEventListener("click", (event) => {
-      if (event.target === projectImageDialog) projectImageDialog.close();
-    });
 
-    document.querySelectorAll(".gallery-item").forEach((button) => {
+    function showProject(index) {
+      currentProjectIndex = (index + projectButtons.length) % projectButtons.length;
+      const button = projectButtons[currentProjectIndex];
+      const project = projectDetails[button.dataset.project];
+      projectDialogTitle.textContent = project.title;
+      projectDialogCategory.textContent = project.category;
+      projectDialogSections.replaceChildren();
+      projectSectionTitles.forEach(({ key, title }) => {
+        const section = document.createElement("section");
+        const heading = document.createElement("h3");
+        const description = document.createElement("p");
+        section.className = "project-dialog-section";
+        heading.textContent = title;
+        description.textContent = project.sections[key];
+        section.append(heading, description);
+        projectDialogSections.append(section);
+      });
+      projectDialogThumbnails.replaceChildren();
+
+      project.assets.forEach((asset, assetIndex) => {
+        const thumbnail = document.createElement("button");
+        const thumbnailImage = document.createElement("img");
+        thumbnail.type = "button";
+        thumbnail.className = "project-dialog-thumbnail";
+        thumbnail.setAttribute("aria-label", asset.label);
+        thumbnailImage.src = asset.src;
+        thumbnailImage.alt = "";
+        thumbnail.append(thumbnailImage);
+        thumbnail.addEventListener("click", () => updateProjectDialogImage(project, assetIndex));
+        projectDialogThumbnails.append(thumbnail);
+      });
+
+      updateProjectDialogImage(project, 0);
+      projectDialog.scrollTop = 0;
+      if (!projectDialog.open) projectDialog.showModal();
+    }
+
+    projectButtons.forEach((button, index) => {
       const project = projectDetails[button.dataset.project];
       button.setAttribute("aria-label", `Découvrir le projet ${project.title} · ${project.assets.length} visuels`);
-      button.addEventListener("click", () => {
-        projectDialogTitle.textContent = project.title;
-        projectDialogCategory.textContent = project.category;
-        projectDialogSections.replaceChildren();
-        projectSectionTitles.forEach(({ key, title }) => {
-          const section = document.createElement("section");
-          const heading = document.createElement("h3");
-          const description = document.createElement("p");
-          section.className = "project-dialog-section";
-          heading.textContent = title;
-          description.textContent = project.sections[key];
-          section.append(heading, description);
-          projectDialogSections.append(section);
-        });
-        projectDialogThumbnails.replaceChildren();
-
-        project.assets.forEach((asset, index) => {
-          const thumbnail = document.createElement("button");
-          const thumbnailImage = document.createElement("img");
-          thumbnail.type = "button";
-          thumbnail.className = "project-dialog-thumbnail";
-          thumbnail.setAttribute("aria-label", asset.label);
-          thumbnailImage.src = asset.src;
-          thumbnailImage.alt = "";
-          thumbnail.append(thumbnailImage);
-          thumbnail.addEventListener("click", () => updateProjectDialogImage(project, index));
-          projectDialogThumbnails.append(thumbnail);
-        });
-
-        updateProjectDialogImage(project, 0);
-        projectDialog.scrollTop = 0;
-        projectDialog.showModal();
-      });
+      button.addEventListener("click", () => showProject(index));
     });
+
+    previousProjectButton.addEventListener("click", () => showProject(currentProjectIndex - 1));
+    nextProjectButton.addEventListener("click", () => showProject(currentProjectIndex + 1));
 
     document.querySelector(".project-dialog-close").addEventListener("click", () => projectDialog.close());
     projectDialog.addEventListener("click", (event) => {
       if (event.target === projectDialog) projectDialog.close();
     });
     document.addEventListener("keydown", (event) => {
-      if (projectImageDialog.open && (event.key === "ArrowLeft" || event.key === "ArrowRight")) {
-        event.preventDefault();
-        moveProjectImage(event.key === "ArrowRight" ? 1 : -1);
-        return;
-      }
       if (projectDialog.open && (event.key === "ArrowLeft" || event.key === "ArrowRight")) {
         event.preventDefault();
         moveProjectImage(event.key === "ArrowRight" ? 1 : -1);
         return;
       }
       if (event.key !== "Escape") return;
-      if (projectImageDialog.open) {
-        event.preventDefault();
-        projectImageDialog.close();
-      } else if (projectDialog.open) {
-        event.preventDefault();
-        projectDialog.close();
-      }
+      if (!projectDialog.open) return;
+      event.preventDefault();
+      projectDialog.close();
     });
 
     document.querySelectorAll(".insight .accordion-toggle, .decision .accordion-toggle").forEach((button) => {
